@@ -1,0 +1,39 @@
+{
+  "name": "sql-visualized",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SQL Visualized — learn SQL through animated, step-by-step lessons. A visual clone of the OS Visualized course, rebuilt with SQL content.",
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "tsx watch server/index.ts",
+    "build": "next build web && tsc -p tsconfig.server.json && node scripts/copy-worker.js",
+    "start": "cross-env NODE_ENV=production node server/dist/index.js",
+    "lint": "next lint web",
+    "typecheck": "tsc -p web/tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^0.469.0",
+    "next": "^15.1.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.17.10",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "cross-env": "^7.0.3",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.1.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}
