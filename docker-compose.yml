@@ -1,0 +1,17 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: sql-visualized
+
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      QUERY_TIMEOUT_MS: 2500
+
+    ports:
+      - "127.0.0.1:3000:3000"
