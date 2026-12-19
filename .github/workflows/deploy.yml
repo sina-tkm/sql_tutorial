@@ -1,3 +1,4 @@
+
 name: Build and Deploy
 
 on:
@@ -17,8 +18,8 @@ jobs:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-	  port: ${{ secrets.VPS_PORT }}
-	  command_timeout: 30m
+          port: ${{ secrets.VPS_PORT }}
+          command_timeout: 30m
           script: |
             cd /var/www/sql_tutorial
             git pull origin main
