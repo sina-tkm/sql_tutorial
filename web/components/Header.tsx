@@ -6,13 +6,22 @@ import { Braces, Check, ChevronDown, Globe, Layers, Menu, Play, Search, X } from
 import { CatalogIcon } from './CatalogIcon';
 import { ThemeToggle } from './ThemeToggle';
 import { Finder } from './Finder';
+import type { LucideIcon } from 'lucide-react';
 
-const NAV = [
+interface NavItem {
+  id: string;
+  label: string;
+  icon: LucideIcon | null;
+  soon: boolean;
+}
+
+const NAV: NavItem[] = [
   { id: 'tutorials', label: 'Tutorials', icon: null, soon: false },
   // { id: 'playground', label: 'Playground', icon: Play, soon: true },
   // { id: 'exercises', label: 'Exercises', icon: Braces, soon: true },
   // { id: 'reference', label: 'Reference', icon: Layers, soon: true },
-] as const;
+];
+
 
 const LANGS = [
   { id: 'en', code: 'EN', native: 'English', soon: false },
