@@ -9,9 +9,9 @@ import { Finder } from './Finder';
 
 const NAV = [
   { id: 'tutorials', label: 'Tutorials', icon: null, soon: false },
-  { id: 'playground', label: 'Playground', icon: Play, soon: true },
-  { id: 'exercises', label: 'Exercises', icon: Braces, soon: true },
-  { id: 'reference', label: 'Reference', icon: Layers, soon: true },
+  // { id: 'playground', label: 'Playground', icon: Play, soon: true },
+  // { id: 'exercises', label: 'Exercises', icon: Braces, soon: true },
+  // { id: 'reference', label: 'Reference', icon: Layers, soon: true },
 ] as const;
 
 const LANGS = [
