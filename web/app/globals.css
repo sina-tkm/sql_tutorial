@@ -229,6 +229,13 @@ kbd {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topnav::-webkit-scrollbar {
+  display: none;
 }
 
 .topnav__item {
@@ -1911,6 +1918,7 @@ td.group-cell::before {
 .hero__stats {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 26px;
@@ -1930,6 +1938,7 @@ td.group-cell::before {
 
 .home-section__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 12px;
   margin-bottom: 16px;
@@ -1949,7 +1958,7 @@ td.group-cell::before {
 
 .cat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -2147,40 +2156,22 @@ td.group-cell::before {
     padding: 8px 0 0;
   }
 
+  /* Compact top nav instead of hiding it (phones go icon-only below). */
   .topnav {
+    gap: 8px;
+  }
+
+  .topnav__item {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+
+  .topnav__soon {
     display: none;
   }
 
-  .lesson__title {
-    font-size: 26px;
-  }
-}
-
-@media (max-width: 719px) {
-  .header {
-    padding: 0 12px;
-  }
-
-  .search {
-    flex: 0 0 auto;
-    width: 38px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .search__hint,
-  .search kbd {
-    display: none;
-  }
-
-  .credit {
-    display: none;
-  }
-
-  .brand__text small {
-    display: none;
-  }
-
+  /* The lesson bar wraps to two rows so a long stepper never overflows. */
   .lessonbar {
     flex-wrap: wrap;
     height: auto;
@@ -2200,12 +2191,82 @@ td.group-cell::before {
     padding-bottom: 2px;
   }
 
-  .stepper__step.is-current .stepper__label {
+  .lessonbar__nav {
+    margin-inline-start: auto;
+  }
+
+  .lesson__title {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 719px) {
+  /* Minimal header: tight padding, logo-only brand. */
+  .header {
+    padding: 0 10px;
+  }
+
+  .brand {
+    margin-inline-end: 10px;
+  }
+
+  .brand__text {
     display: none;
   }
 
-  .lessonbar__nav {
-    margin-inline-start: auto;
+  .header__tools {
+    gap: 6px;
+    padding-inline-start: 10px;
+  }
+
+  /* Nav items shrink to icon-only pills with clear spacing between them. */
+  .topnav {
+    gap: 10px;
+  }
+
+  .topnav__item {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .topnav__item > span {
+    display: none;
+  }
+
+  .search {
+    flex: 0 0 auto;
+    width: 38px;
+    min-width: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .search__hint,
+  .search kbd {
+    display: none;
+  }
+
+  .credit {
+    display: none;
+  }
+
+  .workspace > .main {
+    padding: 0 12px 8px;
+  }
+
+  .stage {
+    padding: 12px;
+  }
+
+  .stage__tables {
+    gap: 12px;
+  }
+
+  .stepper__step.is-current .stepper__label {
+    display: none;
   }
 
   .blk-compare {
@@ -2218,6 +2279,30 @@ td.group-cell::before {
 
   .hero {
     padding-top: 44px;
+  }
+
+  .hero__cta {
+    flex-wrap: wrap;
+  }
+
+  .hero__stats {
+    gap: 10px 22px;
+  }
+
+  .tryit__actions {
+    flex-wrap: wrap;
+  }
+
+  .finder {
+    padding: 16px 12px;
+  }
+
+  .finder__panel {
+    max-height: calc(100dvh - 32px);
+  }
+
+  .finder__foot .keys {
+    display: none;
   }
 }
 
