@@ -583,6 +583,188 @@ export const advancedLessons: Lesson[] = [
     ],
   },
 
+  // ----------------------------------------------------------- GROUPING SETS
+  {
+    id: 'grouping-sets',
+    title: 'GROUPING SETS: Many Totals in One Pass',
+    summary:
+      'GROUPING SETS (plus the ROLLUP and CUBE shorthands) computes several GROUP BY levels — details, subtotals, grand total — in a single query.',
+    categoryId: 'advanced',
+    minutes: 8,
+    goals: [
+      { text: 'Combine grouping levels with UNION ALL', step: 2 },
+      { text: 'Write GROUP BY GROUPING SETS (…)', step: 3 },
+      { text: 'Use ROLLUP, CUBE and GROUPING()', step: 5 },
+    ],
+    query:
+      'SELECT customer_id, SUM(quantity) AS total_qty\nFROM orders\nGROUP BY customer_id\nUNION ALL\nSELECT NULL, SUM(quantity)\nFROM orders;',
+    tables: ['orders'],
+    steps: [
+      {
+        short: 'Two levels',
+        kind: 'problem',
+        title: 'One report, two levels of total',
+        body: [
+          'A sales report usually needs **two levels**: the total per customer, and the grand total across everyone. A plain `GROUP BY` gives you only one level per query.',
+          'The hand-rolled answer: run the aggregation **twice** and stack the results with `UNION ALL`.',
+        ],
+        stage: {
+          tables: [
+            (() => {
+              const t = table('orders');
+              const seen: number[] = [];
+              const groups = t.rows.map((r) => {
+                const c = Number(r[custId]);
+                if (!seen.includes(c)) seen.push(c);
+                return seen.indexOf(c);
+              });
+              return { ...t, keyCols: [custId], groups, caption: 'each colour = one customer' };
+            })(),
+          ],
+          note: 'goal: per-customer totals AND one grand-total row',
+        },
+      },
+      {
+        short: 'UNION ALL way',
+        kind: 'how',
+        title: 'Two queries, stacked',
+        body: [
+          'The first query groups by customer; the second has **no GROUP BY**, so it aggregates the whole table into one row. `UNION ALL` stacks them — the grand-total row gets **NULL** as its customer_id.',
+          'This is exactly the shape `GROUPING SETS` produces — but written by hand, aggregating the table twice.',
+        ],
+        query:
+          'SELECT customer_id, SUM(quantity) AS total_qty\nFROM orders\nGROUP BY customer_id\nUNION ALL\nSELECT NULL, SUM(quantity)\nFROM orders;',
+        stage: {
+          tables: [
+            result(
+              ['customer_id', 'total_qty'],
+              [
+                [1, 4],
+                [2, 2],
+                [3, 1],
+                [4, 2],
+                [5, 3],
+                [99, 1],
+                [null, 13],
+              ],
+              'per-customer totals + the grand total (13)',
+            ),
+          ],
+        },
+      },
+      {
+        short: 'GROUPING SETS',
+        kind: 'example',
+        title: 'All levels in one clause',
+        body: [
+          '`GROUP BY GROUPING SETS (…)` takes a list of **grouping levels**. Each item is a column list; `()` — the empty set — groups nothing, producing a single row over the whole table.',
+        ],
+        blocks: [
+          {
+            type: 'code',
+            lang: 'sql',
+            lines: [
+              'SELECT customer_id, SUM(quantity) AS total_qty',
+              'FROM orders',
+              'GROUP BY GROUPING SETS (',
+              '  (customer_id),  -- level 1: one row per customer',
+              '  ()              -- level 2: the empty set → grand total',
+              ');',
+            ],
+          },
+          {
+            type: 'callout',
+            tone: 'warning',
+            text: 'The playground runs SQLite, which does not support GROUPING SETS — run the UNION ALL version there and get the identical result. PostgreSQL and Oracle support GROUPING SETS natively.',
+          },
+        ],
+        stage: {
+          tables: [
+            result(
+              ['customer_id', 'total_qty'],
+              [
+                [1, 4],
+                [2, 2],
+                [3, 1],
+                [4, 2],
+                [5, 3],
+                [99, 1],
+                [null, 13],
+              ],
+              'same result as the UNION ALL — but one clause, one pass',
+            ),
+          ],
+        },
+      },
+      {
+        short: 'ROLLUP & CUBE',
+        kind: 'example',
+        title: 'The two shorthands',
+        body: [
+          'Two shorthands cover the common patterns: **ROLLUP** for hierarchical subtotals, **CUBE** for every combination of the columns.',
+        ],
+        blocks: [
+          {
+            type: 'code',
+            lang: 'sql',
+            lines: [
+              '-- ROLLUP: detail rows, subtotals per customer, grand total',
+              'GROUP BY ROLLUP (customer_id, status)',
+              '-- = GROUPING SETS ((customer_id, status), (customer_id), ())',
+              '',
+              '-- CUBE: every combination of the two columns',
+              'GROUP BY CUBE (customer_id, status)',
+              '-- = GROUPING SETS ((customer_id, status), (customer_id), (status), ())',
+            ],
+          },
+          {
+            type: 'callout',
+            tone: 'tip',
+            text: 'MySQL 8 and SQL Server support ROLLUP and CUBE but not GROUPING SETS; PostgreSQL and Oracle support all three.',
+          },
+        ],
+      },
+      {
+        short: 'GROUPING()',
+        kind: 'example',
+        title: 'Telling subtotals from data NULLs',
+        body: [
+          'In a subtotal row the grouped columns are **NULL** — indistinguishable from a real NULL stored in the data. `GROUPING(col)` returns **1** for rows where that column was aggregated away, 0 otherwise.',
+        ],
+        blocks: [
+          {
+            type: 'code',
+            lang: 'sql',
+            lines: [
+              "SELECT CASE WHEN GROUPING(department) = 1 THEN 'ALL'",
+              '            ELSE department END AS department,',
+              '       SUM(salary) AS total_salary',
+              'FROM employees',
+              'GROUP BY GROUPING SETS ((department), ());',
+            ],
+          },
+        ],
+      },
+      {
+        short: 'Recap',
+        kind: 'recap',
+        title: 'Recap',
+        body: ['GROUPING SETS = several GROUP BY levels in one result set.'],
+        blocks: [
+          {
+            type: 'checklist',
+            items: [
+              'GROUPING SETS ((a), (b), ()) → one query, several grouping levels',
+              '() = grand total; ROLLUP = hierarchical subtotals; CUBE = all combinations',
+              'GROUPING(col) = 1 marks a subtotal row (vs. a NULL that is really in the data)',
+              'SQLite: not supported — emulate with UNION ALL; PostgreSQL/Oracle: native',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
   // -------------------------------------------------------- SET OPERATIONS
   {
     id: 'set-operations',
