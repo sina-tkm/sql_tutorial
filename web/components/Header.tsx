@@ -115,6 +115,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
                 key={item.id}
                 href={item.id === 'tutorials' ? '/' : '#'}
                 className={`topnav__item${item.id === 'tutorials' ? ' is-active' : ''}${item.soon ? ' is-soon' : ''}`}
+                aria-label={t(item.labelKey)}
                 aria-disabled={item.soon}
                 onClick={(e) => {
                   if (item.soon) {
