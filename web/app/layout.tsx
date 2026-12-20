@@ -1,6 +1,7 @@
 import type {Metadata, Viewport} from 'next';
 import {Inter} from 'next/font/google';
 import {CatalogProvider} from '@/components/CatalogContext';
+import {getCatalog} from '../../server/lessons';
 import './globals.css';
 
 const inter = Inter({
@@ -12,10 +13,27 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL('https://ravinaa.ir'),
 
-  title: 'SQL Visualized — Learn SQL with Animated Lessons',
+  title: {
+    default: 'SQL Visualized — Learn SQL with Animated Lessons',
+    template: '%s — SQL Visualized',
+  },
 
   description:
       'Learn how SQL works through animated lessons.',
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+
+  icons: {icon: '/favicon.svg'},
 
   openGraph: {
     type: 'website',
@@ -64,7 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <CatalogProvider>{children}</CatalogProvider>
+        <CatalogProvider initialCatalog={getCatalog()}>{children}</CatalogProvider>
       </body>
     </html>
   );

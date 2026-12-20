@@ -39,12 +39,12 @@ const BASE_INTERVAL_MS = 3400;
  * and renders the full course shell (header, sidebar, stage, step card,
  * stepper bar, try-it editor).
  */
-export function LessonView({ slug }: { slug: string }) {
+export function LessonView({ slug, initialLesson }: { slug: string; initialLesson?: Lesson }) {
   const { catalog } = useCatalog();
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [lesson, setLesson] = useState<Lesson | null>(initialLesson ?? null);
   const [error, setError] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -57,6 +57,12 @@ export function LessonView({ slug }: { slug: string }) {
 
   // ---- fetch the lesson -------------------------------------------------
   useEffect(() => {
+    if (initialLesson) {
+      // Server-rendered lesson data: nothing to fetch.
+      initialized.current = false;
+      setLesson(initialLesson);
+      return;
+    }
     let alive = true;
     initialized.current = false;
     setLesson(null);
@@ -67,7 +73,7 @@ export function LessonView({ slug }: { slug: string }) {
     return () => {
       alive = false;
     };
-  }, [slug]);
+  }, [slug, initialLesson]);
 
   useEffect(() => {
     setDone(getProgress().done.includes(slug));

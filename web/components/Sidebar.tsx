@@ -19,7 +19,12 @@ interface SidebarProps {
 export function Sidebar({ currentSlug, open, onClose }: SidebarProps) {
   const { catalog } = useCatalog();
   const [progress, setProgress] = useState<ProgressState>({ done: [], last: null });
-  const [openChapters, setOpenChapters] = useState<Set<string>>(new Set());
+  // Expand the current lesson's chapter synchronously (lazy initializer) so the
+  // lesson links are present in server-rendered HTML for crawlers / no-JS.
+  const [openChapters, setOpenChapters] = useState<Set<string>>(() => {
+    const current = catalog?.categories.find((c) => c.lessons.some((l) => l.id === currentSlug));
+    return new Set([current?.id ?? catalog?.categories[0]?.id ?? '']);
+  });
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => onProgressChange(setProgress), []);
