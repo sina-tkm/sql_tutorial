@@ -82,14 +82,16 @@ export function Header({ onToggleSidebar }: HeaderProps) {
   return (
     <>
       <header className="header">
-        <button
-          type="button"
-          className="tool-btn menu-btn"
-          onClick={onToggleSidebar}
-          aria-label={t('header.menuAria')}
-        >
-          <Menu size={18} aria-hidden />
-        </button>
+        {onToggleSidebar && (
+          <button
+            type="button"
+            className="tool-btn menu-btn"
+            onClick={onToggleSidebar}
+            aria-label={t('header.menuAria')}
+          >
+            <Menu size={18} aria-hidden />
+          </button>
+        )}
 
         <Link href="/" className="brand" aria-label="SQL Visualized — home">
           <span className="brand__logo" aria-hidden>
