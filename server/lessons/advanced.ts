@@ -4,6 +4,7 @@ import { clone, col, result, table, where } from './seed';
 const qty = col('orders', 'quantity');
 const status = col('orders', 'status');
 const custId = col('orders', 'customer_id');
+const orderDate = col('orders', 'order_date');
 const salary = col('employees', 'salary');
 
 export const advancedLessons: Lesson[] = [
@@ -412,6 +413,169 @@ export const advancedLessons: Lesson[] = [
               'ROW_NUMBER: unique 1..n; RANK: ties share, gaps follow; DENSE_RANK: ties share, no gaps',
               'SUM/AVG/COUNT … OVER = running (cumulative) aggregates',
               'PARTITION BY resets the window per group',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------- LAG / LEAD
+  {
+    id: 'lag-lead',
+    title: 'LAG & LEAD: Reading Neighbouring Rows',
+    summary:
+      'LAG and LEAD copy a value from the previous or next row of the window — deltas and gaps without a self-join.',
+    categoryId: 'advanced',
+    minutes: 7,
+    goals: [
+      { text: 'Fetch the previous row with LAG()', step: 2 },
+      { text: 'Look ahead with LEAD()', step: 3 },
+      { text: 'Use offsets and a default value', step: 4 },
+    ],
+    query:
+      'SELECT customer_id, order_date,\n       LAG(order_date) OVER (\n         PARTITION BY customer_id ORDER BY order_date\n       ) AS previous_order\nFROM orders;',
+    tables: ['orders', 'employees'],
+    steps: [
+      {
+        short: 'The problem',
+        kind: 'concept',
+        title: 'The answer lives in the neighbouring row',
+        body: [
+          'Question: **when was each customer’s previous order?** The answer is not inside one row — it sits in another row of the same table, the one sorted just before it.',
+          'A self-join could reach it, but the condition (“same customer, earlier date, closest one”) is painful. Window functions do it in one line: `LAG` reads the row **above**, `LEAD` reads the row **below**.',
+        ],
+        stage: {
+          tables: [table('orders')],
+          note: 'goal: every order annotated with the same customer’s previous order date',
+        },
+      },
+      {
+        short: 'LAG',
+        kind: 'how',
+        title: 'LAG() — one row up',
+        body: [
+          '`OVER (PARTITION BY customer_id ORDER BY order_date)` sorts each customer’s orders by date. `LAG(order_date)` then returns the value from the row **one step above** the current one.',
+          'Alice’s first order has nothing above it inside her partition → **NULL**. Each colour marks one partition.',
+        ],
+        query:
+          'SELECT customer_id, order_date,\n       LAG(order_date) OVER (\n         PARTITION BY customer_id ORDER BY order_date\n       ) AS previous_order\nFROM orders;',
+        stage: {
+          tables: [
+            (() => {
+              const t = table('orders');
+              const c = clone(t);
+              const idx = t.rows
+                .map((_, i) => i)
+                .sort(
+                  (a, b) =>
+                    Number(t.rows[a][custId]) - Number(t.rows[b][custId]) ||
+                    String(t.rows[a][orderDate]).localeCompare(String(t.rows[b][orderDate])),
+                );
+              c.columns = [...t.columns, 'previous_order'];
+              c.rows = idx.map((i) => [...t.rows[i], null]);
+              const groups: number[] = [];
+              let g = 0;
+              c.rows.forEach((r, n) => {
+                if (n > 0 && r[custId] !== c.rows[n - 1][custId]) g += 1;
+                groups.push(g);
+                if (n > 0 && r[custId] === c.rows[n - 1][custId]) {
+                  r[c.columns.length - 1] = c.rows[n - 1][orderDate];
+                }
+              });
+              c.groups = groups;
+              return { ...c, keyCols: [orderDate], caption: 'previous_order = the date one row up, same customer' };
+            })(),
+          ],
+          note: 'the first order of every partition stays NULL — there is nothing above it',
+        },
+      },
+      {
+        short: 'LEAD',
+        kind: 'how',
+        title: 'LEAD() — one row down',
+        body: [
+          '`LEAD` is the mirror image: it returns the value from the row **one step below**. Same window, opposite direction — now every order knows the customer’s **next** order date.',
+        ],
+        query:
+          'SELECT customer_id, order_date,\n       LEAD(order_date) OVER (\n         PARTITION BY customer_id ORDER BY order_date\n       ) AS next_order\nFROM orders;',
+        stage: {
+          tables: [
+            (() => {
+              const t = table('orders');
+              const c = clone(t);
+              const idx = t.rows
+                .map((_, i) => i)
+                .sort(
+                  (a, b) =>
+                    Number(t.rows[a][custId]) - Number(t.rows[b][custId]) ||
+                    String(t.rows[a][orderDate]).localeCompare(String(t.rows[b][orderDate])),
+                );
+              c.columns = [...t.columns, 'next_order'];
+              c.rows = idx.map((i) => [...t.rows[i], null]);
+              const groups: number[] = [];
+              let g = 0;
+              c.rows.forEach((r, n) => {
+                if (n > 0 && r[custId] !== c.rows[n - 1][custId]) g += 1;
+                groups.push(g);
+                if (n + 1 < c.rows.length && r[custId] === c.rows[n + 1][custId]) {
+                  r[c.columns.length - 1] = c.rows[n + 1][orderDate];
+                }
+              });
+              c.groups = groups;
+              return { ...c, keyCols: [orderDate], caption: 'next_order = the date one row down, same customer' };
+            })(),
+          ],
+          note: 'the last order of every partition stays NULL — there is nothing below it',
+        },
+      },
+      {
+        short: 'Offsets & default',
+        kind: 'example',
+        title: 'LAG(expr, offset, default)',
+        body: [
+          'Both functions take two optional arguments: an **offset** (how many rows to jump — default 1) and a **default** for when no such row exists (default NULL).',
+          'Here the first employee has no previous salary, so `LAG(salary, 1, 0)` gives her **0** instead of NULL:',
+        ],
+        blocks: [
+          {
+            type: 'callout',
+            tone: 'tip',
+            text: 'Classic recipe: subtract two dates to get the gap between events — “days since the previous order”. (SQLite: julianday, MySQL: DATEDIFF, PostgreSQL: date minus date.)',
+          },
+        ],
+        query:
+          'SELECT name, salary,\n       LAG(salary, 1, 0) OVER (ORDER BY id) AS prev_salary\nFROM employees;',
+        stage: {
+          tables: [
+            result(
+              ['name', 'salary', 'prev_salary'],
+              [
+                ['Nora', 9000, 0],
+                ['Sam', 7000, 9000],
+                ['Priya', 7500, 7000],
+                ['Leo', 6000, 7500],
+                ['Mina', 8000, 6000],
+                ['Omar', 5000, 8000],
+              ],
+              'LAG(salary, 1, 0) — Nora gets the default 0, not NULL',
+            ),
+          ],
+        },
+      },
+      {
+        short: 'Recap',
+        kind: 'recap',
+        title: 'Recap',
+        body: ['LAG and LEAD reach across rows inside the window — no self-join needed.'],
+        blocks: [
+          {
+            type: 'checklist',
+            items: [
+              'LAG(expr) = value of the row above; LEAD(expr) = value of the row below',
+              'The window’s ORDER BY decides who is “above” and “below”',
+              'PARTITION BY keeps the comparison inside each group',
+              'LAG(expr, offset, default) / LEAD(...) — jump further, or substitute a default for NULL',
             ],
           },
         ],
