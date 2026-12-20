@@ -1,18 +1,11 @@
 'use client';
 
 import { AlertTriangle, Check, Info, Lightbulb } from 'lucide-react';
-import type { Block, Lesson, Step, StepKind } from '@/lib/types';
+import type { Block, Lesson, Step } from '@/lib/types';
+import type { DictKey } from '@/lib/i18n';
 import { RichText, RichTextList } from './RichText';
 import { SqlCode } from './SqlCode';
-
-const KIND_LABEL: Record<StepKind, string> = {
-  concept: 'Concept',
-  how: 'How it works',
-  example: 'Example',
-  problem: 'Problem',
-  tradeoff: 'Trade-off',
-  recap: 'Recap',
-};
+import { useLocale } from './LocaleContext';
 
 interface StepCardProps {
   lesson: Lesson;
@@ -23,13 +16,14 @@ interface StepCardProps {
 }
 
 export function StepCard({ lesson, step, stepIndex, isDone, onToggleDone }: StepCardProps) {
+  const { t } = useLocale();
   return (
     <div className="card step-card">
       <div className="step-card__head">
         <span className="step-card__count">
-          Step {stepIndex + 1} of {lesson.steps.length}
+          {t('step.count', { a: stepIndex + 1, b: lesson.steps.length })}
         </span>
-        <span className={`kind kind--${step.kind}`}>{KIND_LABEL[step.kind]}</span>
+        <span className={`kind kind--${step.kind}`}>{t(`kind.${step.kind}` as DictKey)}</span>
       </div>
 
       <div className="step-card__view">
@@ -51,10 +45,10 @@ export function StepCard({ lesson, step, stepIndex, isDone, onToggleDone }: Step
           >
             {isDone ? (
               <>
-                <Check size={15} aria-hidden /> Completed
+                <Check size={15} aria-hidden /> {t('step.completed')}
               </>
             ) : (
-              'Mark lesson complete'
+              t('step.markComplete')
             )}
           </button>
         </div>

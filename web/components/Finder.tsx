@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CornerDownLeft, Search } from 'lucide-react';
 import { CatalogIcon } from './CatalogIcon';
 import { useCatalog } from './CatalogContext';
+import { useLocale } from './LocaleContext';
 import { getProgress, onProgressChange, type ProgressState } from '@/lib/progress';
 
 interface FinderProps {
@@ -24,6 +25,7 @@ interface Row {
 /** Ctrl+K command palette: search every lesson, grouped by category. */
 export function Finder({ open, onClose }: FinderProps) {
   const { catalog } = useCatalog();
+  const { t } = useLocale();
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(0);
@@ -118,7 +120,7 @@ export function Finder({ open, onClose }: FinderProps) {
   let flatIndex = -1;
 
   return (
-    <div className="finder" onClick={onClose} role="dialog" aria-modal="true" aria-label="Search lessons">
+    <div className="finder" onClick={onClose} role="dialog" aria-modal="true" aria-label={t('finder.searchAria')}>
       <div className="finder__panel" onClick={(e) => e.stopPropagation()}>
         <div className="finder__field">
           <Search size={17} aria-hidden />
@@ -127,8 +129,8 @@ export function Finder({ open, onClose }: FinderProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Search lessons and topics…"
-            aria-label="Search lessons and topics"
+            placeholder={t('finder.placeholder')}
+            aria-label={t('finder.inputAria')}
           />
           <kbd>esc</kbd>
         </div>
@@ -136,7 +138,7 @@ export function Finder({ open, onClose }: FinderProps) {
         <div className="finder__list" ref={listRef}>
           {!query && lastRow && (
             <>
-              <div className="finder__section">Recent</div>
+              <div className="finder__section">{t('finder.recent')}</div>
               <button
                 type="button"
                 className={`finder__row${selected === -2 ? ' is-selected' : ''}`}
@@ -148,14 +150,16 @@ export function Finder({ open, onClose }: FinderProps) {
                 </span>
                 <span className="finder__row-text">
                   <b>{lastRow.title}</b>
-                  <small>Continue at step {(last?.step ?? 0) + 1}</small>
+                  <small>{t('finder.continueAt', { n: (last?.step ?? 0) + 1 })}</small>
                 </span>
                 <CornerDownLeft size={14} aria-hidden />
               </button>
             </>
           )}
 
-          {groups.length === 0 && <div className="finder__empty">No lessons match “{query}”.</div>}
+          {groups.length === 0 && (
+            <div className="finder__empty">{t('finder.noMatch', { q: query })}</div>
+          )}
 
           {groups.map(({ cat, lessons }) => {
             const done = lessons.filter((l) => progress.done.includes(l.id)).length;
@@ -164,7 +168,7 @@ export function Finder({ open, onClose }: FinderProps) {
                 <div className="finder__section">
                   {cat.title}
                   <span className="done">
-                    {done}/{lessons.length} done
+                    {t('finder.done', { done, total: lessons.length })}
                   </span>
                 </div>
                 {lessons.map((l) => {
@@ -185,7 +189,7 @@ export function Finder({ open, onClose }: FinderProps) {
                         <b>{l.title}</b>
                         <small>{l.summary}</small>
                       </span>
-                      <span className="finder__steps">{l.steps} steps</span>
+                      <span className="finder__steps">{t('finder.steps', { n: l.steps })}</span>
                     </button>
                   );
                 })}
@@ -197,16 +201,16 @@ export function Finder({ open, onClose }: FinderProps) {
         <div className="finder__foot">
           <span className="keys">
             <kbd>↑</kbd>
-            <kbd>↓</kbd> move
+            <kbd>↓</kbd> {t('finder.move')}
           </span>
           <span className="keys">
-            <kbd>⏎</kbd> open
+            <kbd>⏎</kbd> {t('finder.open')}
           </span>
           <span className="keys">
-            <kbd>esc</kbd> close
+            <kbd>esc</kbd> {t('finder.close')}
           </span>
           <span className="stats">
-            {catalog.lessonCount} lessons · {catalog.stepCount} steps
+            {t('finder.stats', { lessons: catalog.lessonCount, steps: catalog.stepCount })}
           </span>
         </div>
       </div>

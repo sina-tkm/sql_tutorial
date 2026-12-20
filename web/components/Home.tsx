@@ -6,6 +6,7 @@ import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { CatalogIcon } from '@/components/CatalogIcon';
 import { useCatalog } from '@/components/CatalogContext';
+import { useLocale } from '@/components/LocaleContext';
 import { getProgress, onProgressChange } from '@/lib/progress';
 
 /**
@@ -15,6 +16,7 @@ import { getProgress, onProgressChange } from '@/lib/progress';
  */
 export function Home() {
   const { catalog, error } = useCatalog();
+  const { t } = useLocale();
   const [done, setDone] = useState<string[]>([]);
 
   useEffect(() => {
@@ -32,52 +34,50 @@ export function Home() {
           <div className="hero__grid" aria-hidden />
           <span className="hero__badge">
             <Sparkles size={13} aria-hidden />
-            {catalog ? `${catalog.lessonCount} animated lessons` : 'Animated SQL lessons'}
+            {catalog ? t('home.badge', { n: catalog.lessonCount }) : t('home.badgeFallback')}
           </span>
           <h1>
-            Learn SQL by <em>watching it happen</em>.
+            {t('home.titleA')}
+            <em>{t('home.titleEm')}</em>
+            {t('home.titleB')}
           </h1>
-          <p>
-            Every concept — from SELECT to window functions — animated step by step on real
-            sample data. Watch rows filter, join, group and transform, then try the queries
-            yourself in the live playground.
-          </p>
+          <p>{t('home.subtitle')}</p>
           <div className="hero__cta">
             {firstLesson && (
               <Link href={`/lessons/${firstLesson.id}`} className="btn btn--primary">
-                Start learning
+                {t('home.start')}
                 <ArrowRight size={15} aria-hidden />
               </Link>
             )}
             <a href="#categories" className="btn btn--ghost">
-              Browse lessons
+              {t('home.browse')}
             </a>
           </div>
           <div className="hero__stats">
             <span>
-              <b>{catalog?.lessonCount ?? '—'}</b> lessons
+              <b>{catalog?.lessonCount ?? '—'}</b> {t('home.statLessons')}
             </span>
             <span>
-              <b>{catalog?.stepCount ?? '—'}</b> animated steps
+              <b>{catalog?.stepCount ?? '—'}</b> {t('home.statSteps')}
             </span>
             <span>
-              <b>5</b> sample tables
+              <b>5</b> {t('home.statTables')}
             </span>
             <span>
-              <b>live</b> SQL playground
+              <b>{t('home.statLive')}</b> {t('home.statPlayground')}
             </span>
           </div>
         </section>
 
         <section className="home-section" id="categories">
           <div className="home-section__head">
-            <h2>Lessons by category</h2>
+            <h2>{t('home.categories')}</h2>
             <span>
               {error
-                ? 'Could not load the catalog.'
+                ? t('home.catalogError')
                 : catalog
-                  ? `${catalog.lessonCount} lessons · ${catalog.stepCount} steps`
-                  : 'Loading…'}
+                  ? t('home.catalogCount', { lessons: catalog.lessonCount, steps: catalog.stepCount })
+                  : t('home.loading')}
             </span>
           </div>
 
@@ -103,7 +103,7 @@ export function Home() {
                       <CatalogIcon name={cat.icon} size={18} />
                     </span>
                     <h3>{cat.title}</h3>
-                    <span className="n">{cat.lessons.length} lessons</span>
+                    <span className="n">{t('home.lessons', { n: cat.lessons.length })}</span>
                   </div>
                   <p className="cat-card__blurb">{cat.blurb}</p>
                   <div className="cat-card__lessons">
@@ -115,7 +115,7 @@ export function Home() {
                             {isDone && <Check size={10} strokeWidth={3.5} />}
                           </span>
                           <span className="ttl">{l.title}</span>
-                          <span className="steps">{l.steps} steps</span>
+                          <span className="steps">{t('home.steps', { n: l.steps })}</span>
                         </Link>
                       );
                     })}

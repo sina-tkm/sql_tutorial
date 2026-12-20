@@ -21,6 +21,7 @@ import { SqlEditor } from './SqlEditor';
 import { SqlCode } from './SqlCode';
 import { CatalogIcon } from './CatalogIcon';
 import { useCatalog } from './CatalogContext';
+import { useLocale } from './LocaleContext';
 import { fetchLesson } from '@/lib/api';
 import {
   getProgress,
@@ -41,6 +42,7 @@ const BASE_INTERVAL_MS = 3400;
  */
 export function LessonView({ slug, initialLesson }: { slug: string; initialLesson?: Lesson }) {
   const { catalog } = useCatalog();
+  const { locale, t } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -57,8 +59,8 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
 
   // ---- fetch the lesson -------------------------------------------------
   useEffect(() => {
-    if (initialLesson) {
-      // Server-rendered lesson data: nothing to fetch.
+    // The server-rendered lesson is the default locale (fa); fetch otherwise.
+    if (initialLesson && locale === 'fa') {
       initialized.current = false;
       setLesson(initialLesson);
       return;
@@ -67,13 +69,13 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
     initialized.current = false;
     setLesson(null);
     setError(null);
-    fetchLesson(slug)
+    fetchLesson(slug, locale)
       .then((l) => alive && setLesson(l))
       .catch((err: unknown) => alive && setError(err instanceof Error ? err.message : String(err)));
     return () => {
       alive = false;
     };
-  }, [slug, initialLesson]);
+  }, [slug, initialLesson, locale]);
 
   useEffect(() => {
     setDone(getProgress().done.includes(slug));
@@ -186,10 +188,10 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
       <div className="workspace" style={{ gridTemplateAreas: '"main" "main"', gridTemplateColumns: 'minmax(0,1fr)' }}>
         <main className="main" style={{ padding: 40 }}>
           <div className="card" style={{ padding: 28, maxWidth: 480 }}>
-            <h1 style={{ margin: '0 0 8px', fontSize: 20 }}>Lesson not found</h1>
+            <h1 style={{ margin: '0 0 8px', fontSize: 20 }}>{t('lesson.notFound')}</h1>
             <p style={{ margin: '0 0 16px', color: 'var(--ink-muted)', fontSize: 14 }}>{error}</p>
             <Link href="/" className="btn btn--primary">
-              Back to lessons
+              {t('lesson.backToLessons')}
             </Link>
           </div>
         </main>
@@ -219,7 +221,7 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
         <div className="crumbs">
           <Link href="/" className="crumbs__chip">
             <CatalogIcon name="book-open" size={13} />
-            Tutorials
+            {t('lesson.tutorials')}
           </Link>
           <span className="crumbs__sep" aria-hidden>
             —
@@ -249,11 +251,11 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
           <StepCard lesson={lesson} step={step} stepIndex={stepIndex} isDone={done} onToggleDone={toggleDone} />
         </div>
         <GoalsCard goals={lesson.goals} currentStep={stepIndex} />
-        <nav className="lesson-nav" aria-label="Lesson navigation">
+        <nav className="lesson-nav" aria-label={t('lesson.navAria')}>
           {prevLesson ? (
             <Link href={`/lessons/${prevLesson.id}`} className="btn btn--ghost lesson-nav__btn" title={prevLesson.title}>
               <ChevronLeft size={14} aria-hidden />
-              <span>Previous lesson</span>
+              <span>{t('lesson.previousLesson')}</span>
             </Link>
           ) : (
             <span />
@@ -264,7 +266,7 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
               className="btn btn--ghost lesson-nav__btn lesson-nav__btn--next"
               title={nextLesson.title}
             >
-              <span>Next lesson</span>
+              <span>{t('lesson.nextLesson')}</span>
               <ChevronRight size={14} aria-hidden />
             </Link>
           ) : (
@@ -280,22 +282,22 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
           </span>
           <span className="lessonbar__text">
             <small>
-              Lesson {lessonIdx + 1} of {flatLessons.length}
+              {t('lesson.position', { a: lessonIdx + 1, b: flatLessons.length })}
               <span className="lessonbar__time">
-                <Clock size={11} aria-hidden /> {lesson.minutes} min
+                <Clock size={11} aria-hidden /> {t('lesson.minutes', { n: lesson.minutes })}
               </span>
             </small>
             <strong>{lesson.title}</strong>
           </span>
         </div>
 
-        <div className="playback" role="group" aria-label="Animation playback">
+        <div className="playback" role="group" aria-label={t('lesson.playbackAria')}>
           <button
             type="button"
             className={`tool-btn${playing ? ' is-on' : ''}`}
             onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? 'Pause animation' : 'Play animation'}
-            title={playing ? 'Pause (Space)' : 'Play (Space)'}
+            aria-label={playing ? t('lesson.pauseAria') : t('lesson.playAria')}
+            title={playing ? t('lesson.pauseTitle') : t('lesson.playTitle')}
           >
             {playing ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden />}
           </button>
@@ -303,8 +305,8 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
             type="button"
             className="tool-btn"
             onClick={() => setReplayNonce((n) => n + 1)}
-            aria-label="Replay this step"
-            title="Replay step (R)"
+            aria-label={t('lesson.replayAria')}
+            title={t('lesson.replayTitle')}
           >
             <RotateCcw size={14} aria-hidden />
           </button>
@@ -312,14 +314,14 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
             type="button"
             className="speed-btn"
             onClick={() => setSpeedIdx((s) => (s + 1) % SPEEDS.length)}
-            aria-label={`Playback speed ${SPEEDS[speedIdx]}x — click to change`}
-            title="Playback speed"
+            aria-label={t('lesson.speedAria', { x: SPEEDS[speedIdx] })}
+            title={t('lesson.speedTitle')}
           >
             {SPEEDS[speedIdx]}×
           </button>
         </div>
 
-        <div className="stepper" role="group" aria-label="Steps">
+        <div className="stepper" role="group" aria-label={t('lesson.stepsAria')}>
           {lesson.steps.map((s, i) => (
             <button
               key={i}
@@ -327,7 +329,7 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
               className={`stepper__step${i === stepIndex ? ' is-current' : visited.has(i) ? ' is-done' : ''}`}
               onClick={() => gotoStep(i)}
               aria-current={i === stepIndex ? 'step' : undefined}
-              aria-label={`Step ${i + 1}: ${s.short}`}
+              aria-label={t('lesson.stepAria', { n: i + 1, label: s.short })}
             >
               {i + 1}
               {i === stepIndex && <span className="stepper__label">{s.short}</span>}
@@ -341,24 +343,24 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
             className="btn btn--ghost btn--icon"
             onClick={() => gotoStep(stepIndex - 1)}
             disabled={stepIndex === 0}
-            aria-label="Previous step"
-            title="Previous step (←)"
+            aria-label={t('lesson.prevStepAria')}
+            title={t('lesson.prevStepTitle')}
           >
             <ChevronLeft size={16} aria-hidden />
           </button>
           {stepIndex < lesson.steps.length - 1 ? (
-            <button type="button" className="btn btn--primary" onClick={() => gotoStep(stepIndex + 1)} title="Next step (→)">
-              Next
+            <button type="button" className="btn btn--primary" onClick={() => gotoStep(stepIndex + 1)} title={t('lesson.nextStepTitle')}>
+              {t('lesson.next')}
               <ChevronRight size={15} aria-hidden />
             </button>
           ) : nextLesson ? (
-            <Link href={`/lessons/${nextLesson.id}`} className="btn btn--primary" title="Next lesson">
-              Next lesson
+            <Link href={`/lessons/${nextLesson.id}`} className="btn btn--primary" title={t('lesson.nextLesson')}>
+              {t('lesson.nextLesson')}
               <ChevronRight size={15} aria-hidden />
             </Link>
           ) : (
             <Link href="/" className="btn btn--primary">
-              Back to lessons
+              {t('lesson.backToLessons')}
             </Link>
           )}
         </div>

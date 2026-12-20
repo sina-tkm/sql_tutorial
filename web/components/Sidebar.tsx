@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Check, ChevronRight } from 'lucide-react';
 import { CatalogIcon } from './CatalogIcon';
 import { useCatalog } from './CatalogContext';
+import { useLocale } from './LocaleContext';
 import { getProgress, onProgressChange, type ProgressState } from '@/lib/progress';
 
 interface SidebarProps {
@@ -18,6 +19,7 @@ interface SidebarProps {
 /** Course outline: chapters → lessons, completion marks, progress meter. */
 export function Sidebar({ currentSlug, open, onClose }: SidebarProps) {
   const { catalog } = useCatalog();
+  const { t } = useLocale();
   const [progress, setProgress] = useState<ProgressState>({ done: [], last: null });
   // Expand the current lesson's chapter synchronously (lazy initializer) so the
   // lesson links are present in server-rendered HTML for crawlers / no-JS.
@@ -39,9 +41,9 @@ export function Sidebar({ currentSlug, open, onClose }: SidebarProps) {
 
   if (!catalog) {
     return (
-      <aside className="sidebar" aria-label="Course contents">
+      <aside className="sidebar" aria-label={t('sidebar.contentsAria')}>
         <div className="sidebar__head">
-          <h2>Course</h2>
+          <h2>{t('sidebar.course')}</h2>
         </div>
       </aside>
     );
@@ -63,13 +65,13 @@ export function Sidebar({ currentSlug, open, onClose }: SidebarProps) {
   return (
     <>
       {open && <div className="sidebar-scrim" onClick={onClose} aria-hidden />}
-      <aside className={`sidebar${open ? ' is-open' : ''}`} aria-label="Course contents">
+      <aside className={`sidebar${open ? ' is-open' : ''}`} aria-label={t('sidebar.contentsAria')}>
         <div className="sidebar__head">
           <h2>
             <CatalogIcon name="book-open" size={16} />
-            Course
+            {t('sidebar.course')}
           </h2>
-          <span>{catalog.lessonCount} lessons</span>
+          <span>{t('sidebar.lessons', { n: catalog.lessonCount })}</span>
         </div>
 
         <nav className="toc">
@@ -119,7 +121,7 @@ export function Sidebar({ currentSlug, open, onClose }: SidebarProps) {
         </nav>
 
         <div className="course-progress">
-          <strong>Progress</strong>
+          <strong>{t('sidebar.progress')}</strong>
           <span className="meter" role="progressbar" aria-valuenow={doneCount} aria-valuemin={0} aria-valuemax={catalog.lessonCount}>
             <span style={{ width: `${(doneCount / catalog.lessonCount) * 100}%` }} />
           </span>

@@ -1,12 +1,20 @@
 import type {Metadata, Viewport} from 'next';
-import {Inter} from 'next/font/google';
+import {Inter, Vazirmatn} from 'next/font/google';
 import {CatalogProvider} from '@/components/CatalogContext';
+import {LocaleProvider} from '@/components/LocaleContext';
 import {getCatalog} from '../../server/lessons';
 import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+  display: 'swap',
+});
+
+// Persian (the default locale) renders RTL with Vazirmatn.
+const vazirmatn = Vazirmatn({
+  subsets: ['arabic', 'latin'],
+  variable: '--font-vazirmatn',
   display: 'swap',
 });
 
@@ -79,10 +87,12 @@ document.documentElement.setAttribute('data-theme',t);})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="fa" dir="rtl" className={`${inter.variable} ${vazirmatn.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <CatalogProvider initialCatalog={getCatalog()}>{children}</CatalogProvider>
+        <LocaleProvider>
+          <CatalogProvider initialCatalog={getCatalog()}>{children}</CatalogProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

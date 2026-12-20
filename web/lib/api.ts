@@ -1,4 +1,5 @@
 import type { Catalog, Lesson, QueryResult } from './types';
+import type { Locale } from './i18n';
 
 async function getJSON<T>(url: string): Promise<T> {
   const res = await fetch(url, { headers: { accept: 'application/json' } });
@@ -6,12 +7,12 @@ async function getJSON<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-export function fetchCatalog(): Promise<Catalog> {
-  return getJSON<Catalog>('/api/lessons');
+export function fetchCatalog(locale: Locale): Promise<Catalog> {
+  return getJSON<Catalog>(`/api/lessons?locale=${locale}`);
 }
 
-export function fetchLesson(slug: string): Promise<Lesson> {
-  return getJSON<Lesson>(`/api/lessons/${encodeURIComponent(slug)}`);
+export function fetchLesson(slug: string, locale: Locale): Promise<Lesson> {
+  return getJSON<Lesson>(`/api/lessons/${encodeURIComponent(slug)}?locale=${locale}`);
 }
 
 export async function runQuery(sql: string): Promise<QueryResult> {

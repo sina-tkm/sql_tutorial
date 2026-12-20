@@ -1,6 +1,7 @@
 'use client';
 
 import { Moon, Sun } from 'lucide-react';
+import { useLocale } from './LocaleContext';
 
 /**
  * Dark/light toggle. The current theme lives on <html data-theme> (set by the
@@ -8,6 +9,7 @@ import { Moon, Sun } from 'lucide-react';
  * so there is no hydration mismatch.
  */
 export function ThemeToggle() {
+  const { t } = useLocale();
   const toggle = () => {
     const current =
       document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -21,7 +23,7 @@ export function ThemeToggle() {
   };
 
   return (
-    <button type="button" className="tool-btn theme-toggle" onClick={toggle} aria-label="Toggle theme">
+    <button type="button" className="tool-btn theme-toggle" onClick={toggle} aria-label={t('header.themeAria')}>
       <Sun size={17} className="tt-sun" aria-hidden />
       <Moon size={17} className="tt-moon" aria-hidden />
     </button>

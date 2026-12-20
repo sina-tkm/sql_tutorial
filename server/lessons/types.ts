@@ -135,3 +135,53 @@ export interface Catalog {
   lessonCount: number;
   stepCount: number;
 }
+
+// ---------------------------------------------------------------------------
+// i18n — localized prose overlays
+// ---------------------------------------------------------------------------
+
+export type Locale = 'en' | 'fa';
+
+export const DEFAULT_LOCALE: Locale = 'fa';
+
+/**
+ * Non-English prose for one block. Arrays are aligned with the English
+ * block by index; omitted fields keep the English text. SQL-only blocks
+ * (`type: 'code'`) are never overlaid.
+ */
+export interface BlockOverlay {
+  text?: string;
+  items?: string[];
+  value?: string;
+  left?: { title?: string; lines?: string[] };
+  right?: { title?: string; lines?: string[] };
+}
+
+/**
+ * Non-English prose for one step. `blocks`, `captions` and `linkLabels`
+ * are index-aligned with the English step's `blocks` / `stage.tables` /
+ * `stage.links`; missing entries fall back to English.
+ */
+export interface StepOverlay {
+  short: string;
+  title: string;
+  body: string[];
+  blocks?: BlockOverlay[];
+  note?: string;
+  captions?: (string | undefined)[];
+  linkLabels?: (string | undefined)[];
+}
+
+/** Non-English prose for a whole lesson, keyed by lesson id. */
+export interface LessonOverlay {
+  title: string;
+  summary: string;
+  /** goal texts, aligned with lesson.goals */
+  goals: string[];
+  steps: StepOverlay[];
+}
+
+export interface CategoryOverlay {
+  title: string;
+  blurb: string;
+}

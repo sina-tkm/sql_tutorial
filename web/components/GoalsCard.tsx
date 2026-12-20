@@ -2,15 +2,17 @@
 
 import { Check, Target } from 'lucide-react';
 import type { Goal } from '@/lib/types';
+import { useLocale } from './LocaleContext';
 
 /** "You'll learn" card — goals tick off as the learner reaches their step. */
 export function GoalsCard({ goals, currentStep }: { goals: Goal[]; currentStep: number }) {
+  const { t } = useLocale();
   const done = goals.filter((g) => g.step <= currentStep + 1).length;
   return (
     <div className="card goals-card">
       <div className="goals-card__head">
         <Target size={15} aria-hidden style={{ color: 'var(--accent-icon)' }} />
-        You&apos;ll learn
+        {t('goals.title')}
         <span className="count">
           {done}/{goals.length}
         </span>

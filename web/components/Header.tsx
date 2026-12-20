@@ -6,29 +6,28 @@ import { Braces, Check, ChevronDown, Globe, Layers, Menu, Play, Search, X } from
 import { CatalogIcon } from './CatalogIcon';
 import { ThemeToggle } from './ThemeToggle';
 import { Finder } from './Finder';
+import { useLocale } from './LocaleContext';
+import type { DictKey, Locale } from '@/lib/i18n';
 import type { LucideIcon } from 'lucide-react';
 
 interface NavItem {
   id: string;
-  label: string;
+  labelKey: DictKey;
   icon: LucideIcon | null;
   soon: boolean;
 }
 
 const NAV: NavItem[] = [
-  { id: 'tutorials', label: 'Tutorials', icon: null, soon: false },
-  // { id: 'playground', label: 'Playground', icon: Play, soon: true },
-  // { id: 'exercises', label: 'Exercises', icon: Braces, soon: true },
-  // { id: 'reference', label: 'Reference', icon: Layers, soon: true },
+  { id: 'tutorials', labelKey: 'header.tutorials', icon: null, soon: false },
+  // { id: 'playground', labelKey: 'header.playground', icon: Play, soon: true },
+  // { id: 'exercises', labelKey: 'header.exercises', icon: Braces, soon: true },
+  // { id: 'reference', labelKey: 'header.reference', icon: Layers, soon: true },
 ];
 
 
-const LANGS = [
-  { id: 'en', code: 'EN', native: 'English', soon: false },
-  { id: 'es', code: 'ES', native: 'Español', soon: true },
-  { id: 'pt', code: 'PT', native: 'Português', soon: true },
-  { id: 'fr', code: 'FR', native: 'Français', soon: true },
-  { id: 'de', code: 'DE', native: 'Deutsch', soon: true },
+const LANGS: { id: Locale; code: string; native: string }[] = [
+  { id: 'fa', code: 'FA', native: 'فارسی' },
+  { id: 'en', code: 'EN', native: 'English' },
 ];
 
 interface HeaderProps {
@@ -36,6 +35,7 @@ interface HeaderProps {
 }
 
 export function Header({ onToggleSidebar }: HeaderProps) {
+  const { locale, setLocale, t } = useLocale();
   const [finderOpen, setFinderOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -86,7 +86,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
           type="button"
           className="tool-btn menu-btn"
           onClick={onToggleSidebar}
-          aria-label="Open course menu"
+          aria-label={t('header.menuAria')}
         >
           <Menu size={18} aria-hidden />
         </button>
@@ -101,11 +101,11 @@ export function Header({ onToggleSidebar }: HeaderProps) {
           </span>
           <span className="brand__text">
             <strong>SQL Visualized</strong>
-            <small>Animated SQL lessons</small>
+            <small>{t('header.brandTagline')}</small>
           </span>
         </Link>
 
-        <nav className="topnav" aria-label="Sections">
+        <nav className="topnav" aria-label={t('header.sectionsAria')}>
           {NAV.map((item) => {
             const IconCmp = item.icon;
             return (
@@ -117,7 +117,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
                 onClick={(e) => {
                   if (item.soon) {
                     e.preventDefault();
-                    showToast(`${item.label} is coming soon.`);
+                    showToast(t('header.comingSoon', { label: t(item.labelKey) }));
                   }
                 }}
               >
@@ -126,7 +126,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
                 ) : (
                   IconCmp && <IconCmp size={16} aria-hidden />
                 )}
-                <span>{item.label}</span>
+                <span>{t(item.labelKey)}</span>
                 {item.soon && <span className="topnav__soon">soon</span>}
               </Link>
             );
@@ -138,10 +138,10 @@ export function Header({ onToggleSidebar }: HeaderProps) {
             type="button"
             className="search"
             onClick={() => setFinderOpen(true)}
-            aria-label="Search lessons and topics"
+            aria-label={t('header.searchAria')}
           >
             <Search size={15} aria-hidden />
-            <span className="search__hint">Search topics…</span>
+            <span className="search__hint">{t('header.searchHint')}</span>
             <kbd>Ctrl K</kbd>
           </button>
 
@@ -152,10 +152,10 @@ export function Header({ onToggleSidebar }: HeaderProps) {
               onClick={() => setLangOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={langOpen}
-              aria-label="Language"
+              aria-label={t('header.languageAria')}
             >
               <Globe size={15} aria-hidden />
-              <span>EN</span>
+              <span>{locale.toUpperCase()}</span>
               <ChevronDown size={13} aria-hidden />
             </button>
             {langOpen && (
@@ -165,24 +165,17 @@ export function Header({ onToggleSidebar }: HeaderProps) {
                     key={lang.id}
                     type="button"
                     role="menuitem"
-                    className={`lang__item${lang.id === 'en' ? ' is-on' : ''}${lang.soon ? ' is-soon' : ''}`}
+                    className={`lang__item${lang.id === locale ? ' is-on' : ''}`}
                     onClick={() => {
-                      if (lang.soon) {
-                        showToast(`${lang.native} is coming soon.`);
-                      } else {
-                        setLangOpen(false);
-                      }
+                      setLocale(lang.id);
+                      setLangOpen(false);
                     }}
                   >
                     <span className="lang__code">{lang.code}</span>
                     <span className="lang__names">
                       <b>{lang.native}</b>
                     </span>
-                    {lang.id === 'en' ? (
-                      <Check size={14} aria-hidden />
-                    ) : (
-                      <span className="lang__soon">soon</span>
-                    )}
+                    {lang.id === locale && <Check size={14} aria-hidden />}
                   </button>
                 ))}
               </div>
@@ -196,8 +189,8 @@ export function Header({ onToggleSidebar }: HeaderProps) {
               <X size={15} aria-hidden />
             </Link>
             <span className="credit__text">
-              <small>a visual course on</small>
-              <b>SQL, step by step</b>
+              <small>{t('header.creditLead')}</small>
+              <b>{t('header.creditBold')}</b>
             </span>
           </div>
         </div>

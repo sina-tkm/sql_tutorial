@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Play, RotateCcw, Terminal } from 'lucide-react';
 import { runQuery } from '@/lib/api';
 import type { QueryResult } from '@/lib/types';
+import { useLocale } from './LocaleContext';
 
 interface SqlEditorProps {
   initialQuery: string;
@@ -15,6 +16,7 @@ interface SqlEditorProps {
  * in-memory sample database (POST /api/query) and shows the result table.
  */
 export function SqlEditor({ initialQuery, tables }: SqlEditorProps) {
+  const { t } = useLocale();
   const [sql, setSql] = useState(initialQuery);
   const [result, setResult] = useState<QueryResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,8 +43,8 @@ export function SqlEditor({ initialQuery, tables }: SqlEditorProps) {
     <div className="card tryit" id="try-it">
       <div className="tryit__head">
         <Terminal size={15} aria-hidden style={{ color: 'var(--accent-icon)' }} />
-        Try it yourself
-        <span className="hint">runs on a fresh sample database · Ctrl+Enter</span>
+        {t('tryit.title')}
+        <span className="hint">{t('tryit.hint')}</span>
       </div>
       <div className="tryit__body">
         <textarea
@@ -55,12 +57,12 @@ export function SqlEditor({ initialQuery, tables }: SqlEditorProps) {
             }
           }}
           spellCheck={false}
-          aria-label="SQL query editor"
+          aria-label={t('tryit.editorAria')}
         />
         <div className="tryit__actions">
           <button type="button" className="btn btn--primary" onClick={() => void run()} disabled={busy} style={{ height: 34, fontSize: 13 }}>
             <Play size={14} aria-hidden />
-            {busy ? 'Running…' : 'Run'}
+            {busy ? t('tryit.running') : t('tryit.run')}
           </button>
           <button
             type="button"
@@ -72,12 +74,12 @@ export function SqlEditor({ initialQuery, tables }: SqlEditorProps) {
             style={{ height: 34, fontSize: 13 }}
           >
             <RotateCcw size={13} aria-hidden />
-            Reset
+            {t('tryit.reset')}
           </button>
           <span className="tryit__tables">
-            {tables.map((t) => (
-              <button key={t} type="button" onClick={() => setSql(`SELECT * FROM ${t} LIMIT 10;`)} title={`Run SELECT * FROM ${t}`}>
-                {t}
+            {tables.map((table) => (
+              <button key={table} type="button" onClick={() => setSql(`SELECT * FROM ${table} LIMIT 10;`)} title={t('tryit.runTableTitle', { t: table })}>
+                {table}
               </button>
             ))}
           </span>
@@ -91,15 +93,15 @@ export function SqlEditor({ initialQuery, tables }: SqlEditorProps) {
 
         {result?.ok && result.kind === 'write' && (
           <div className="tryit__meta">
-            ✓ {result.changes} row{result.changes === 1 ? '' : 's'} affected
-            {result.lastInsertRowid ? ` · last insert id ${result.lastInsertRowid}` : ''}
+            ✓ {t('tryit.rowsAffected', { n: result.changes, count: result.changes === 1 ? '' : 's' })}
+            {result.lastInsertRowid ? t('tryit.lastInsert', { id: result.lastInsertRowid }) : ''}
           </div>
         )}
 
         {result?.ok && result.kind === 'rows' && (
           <div className="tryit__result">
             {result.columns.length === 0 ? (
-              <div className="tryit__meta">Query returned no rows.</div>
+              <div className="tryit__meta">{t('tryit.noRows')}</div>
             ) : (
               <div className="result-table">
                 <table>
@@ -128,8 +130,8 @@ export function SqlEditor({ initialQuery, tables }: SqlEditorProps) {
               </div>
             )}
             <div className="tryit__meta">
-              {result.rows.length} row{result.rows.length === 1 ? '' : 's'}
-              {result.truncated && ' · showing the first 500'}
+              {t('tryit.rowCount', { n: result.rows.length, count: result.rows.length === 1 ? '' : 's' })}
+              {result.truncated && t('tryit.truncated')}
             </div>
           </div>
         )}

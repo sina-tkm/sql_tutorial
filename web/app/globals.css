@@ -276,8 +276,8 @@ kbd {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
-  padding-left: 16px;
+  margin-inline-start: auto;
+  padding-inline-start: 16px;
 }
 
 .search {
@@ -304,7 +304,7 @@ kbd {
   flex: 1;
   min-width: 0;
   font-size: 13.5px;
-  text-align: left;
+  text-align: start;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -407,7 +407,7 @@ kbd {
     "side main rail"
     "side bar bar";
   min-height: 0;
-  padding-right: var(--gutter);
+  padding-inline-end: var(--gutter);
 }
 
 .workspace > .sidebar {
@@ -452,7 +452,7 @@ kbd {
   position: absolute;
   top: 12px;
   bottom: 16px;
-  right: 0;
+  inset-inline-end: 0;
   width: 1px;
   background: linear-gradient(transparent, var(--line) 4% 96%, transparent);
 }
@@ -507,7 +507,7 @@ kbd {
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.012em;
-  text-align: left;
+  text-align: start;
   transition: background-color 0.15s;
 }
 
@@ -549,9 +549,10 @@ kbd {
 
 .toc-chapter__lessons {
   position: relative;
-  margin: 2px 0 6px 15px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
+  margin: 2px 0 6px;
+  margin-inline-start: 15px;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -565,7 +566,7 @@ kbd {
   content: "";
   position: absolute;
   top: 16px;
-  left: -13px;
+  inset-inline-start: -13px;
   width: 8px;
   border-top: 1px solid var(--line);
 }
@@ -841,7 +842,7 @@ kbd {
 }
 
 .tbl__badge {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -1268,7 +1269,7 @@ td.group-cell::before {
 }
 
 .goals-card__head .count {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-muted);
@@ -1348,7 +1349,7 @@ td.group-cell::before {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-right: clamp(12px, 2vw, 26px);
+  margin-inline-end: clamp(12px, 2vw, 26px);
   min-width: 0;
 }
 
@@ -1452,7 +1453,7 @@ td.group-cell::before {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 /* playback controls */
@@ -1510,7 +1511,7 @@ td.group-cell::before {
 }
 
 .tryit__head .hint {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 11.5px;
   font-weight: 500;
   color: var(--ink-muted);
@@ -1551,7 +1552,7 @@ td.group-cell::before {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .tryit__tables button {
@@ -1730,7 +1731,7 @@ td.group-cell::before {
 }
 
 .finder__section .done {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: none;
@@ -1745,7 +1746,7 @@ td.group-cell::before {
   border: 1px solid transparent;
   border-radius: 11px;
   background: none;
-  text-align: left;
+  text-align: start;
   transition: background-color 0.12s, border-color 0.12s;
 }
 
@@ -1819,7 +1820,7 @@ td.group-cell::before {
 }
 
 .finder__foot .stats {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .finder__empty {
@@ -1993,7 +1994,7 @@ td.group-cell::before {
 }
 
 .cat-card__head .n {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-faint);
@@ -2056,7 +2057,7 @@ td.group-cell::before {
 }
 
 .cat-card__lessons .steps {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 11px;
   font-weight: 600;
   color: var(--ink-faint);
@@ -2070,23 +2071,32 @@ td.group-cell::before {
     grid-template-areas:
       "main rail"
       "bar bar";
-    padding-left: 16px;
+    padding-inline-start: 16px;
   }
 
   .workspace > .sidebar {
     position: fixed;
     top: 0;
     bottom: 0;
-    left: 0;
+    inset-inline-start: 0;
     z-index: 80;
     width: min(320px, 86vw);
     padding-top: calc(14px + env(safe-area-inset-top));
-    border-right: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line);
     background: var(--bg);
     visibility: hidden;
     transform: translateX(-104%);
     transition: transform 0.26s cubic-bezier(0.3, 0, 0.6, 1), visibility 0s 0.26s;
     box-shadow: 18px 0 44px -18px rgba(60, 30, 15, 0.4);
+  }
+
+  /* RTL drawer slides in from the right instead of the left. */
+  [dir="rtl"] .workspace > .sidebar:not(.is-open) {
+    transform: translateX(104%);
+  }
+
+  [dir="rtl"] .shell.sidebar-open .workspace > .sidebar {
+    box-shadow: -18px 0 44px -18px rgba(60, 30, 15, 0.4);
   }
 
   .workspace > .sidebar::after {
@@ -2179,7 +2189,7 @@ td.group-cell::before {
   }
 
   .lessonbar__meta {
-    margin-right: 0;
+    margin-inline-end: 0;
   }
 
   .stepper {
@@ -2195,7 +2205,7 @@ td.group-cell::before {
   }
 
   .lessonbar__nav {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .blk-compare {
@@ -2219,7 +2229,7 @@ td.group-cell::before {
 .lang__menu {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  inset-inline-end: 0;
   z-index: 70;
   min-width: 220px;
   padding: 6px;
@@ -2241,7 +2251,7 @@ td.group-cell::before {
   background: none;
   color: var(--ink);
   font-size: 13.5px;
-  text-align: left;
+  text-align: start;
   transition: background-color 0.12s;
 }
 
@@ -2410,4 +2420,32 @@ td.group-cell::before {
 .rail {
   scrollbar-width: thin;
   scrollbar-color: var(--card-line) transparent;
+}
+
+/* ----------------------------------------------------------- RTL (fa) */
+
+/* Persian (the default locale) renders with Vazirmatn. */
+[dir="rtl"] {
+  --font: var(--font-vazirmatn), "Vazirmatn", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* SQL, code and data tables stay LTR inside the RTL layout. */
+[dir="rtl"] .blk-code,
+[dir="rtl"] .tryit textarea,
+[dir="rtl"] .tbl,
+[dir="rtl"] .result-table,
+[dir="rtl"] code {
+  direction: ltr;
+}
+
+[dir="rtl"] .blk-code,
+[dir="rtl"] .tryit textarea {
+  text-align: left;
+}
+
+/* Directional chevrons point the RTL way. */
+[dir="rtl"] .hero__cta svg,
+[dir="rtl"] .lesson-nav__btn svg,
+[dir="rtl"] .lessonbar__nav svg {
+  transform: scaleX(-1);
 }
