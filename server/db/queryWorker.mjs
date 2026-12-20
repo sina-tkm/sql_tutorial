@@ -28,7 +28,10 @@ function run() {
   try {
     db.exec(seedSQL);
 
-    const head = trimmed.split(/[\s(]/)[0].toUpperCase();
+    // Head check on comment-free text so `-- note` / `/* note */` prefixes work.
+    const code = trimmed.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    if (!code) throw Object.assign(new Error('Empty query.'), { code: 'EMPTY' });
+    const head = code.split(/[\s(]/)[0].toUpperCase();
     if (!ALLOWED_HEADS.has(head)) {
       throw Object.assign(
         new Error(`Only SELECT, WITH, INSERT, UPDATE and DELETE are allowed in the playground (got "${head}").`),

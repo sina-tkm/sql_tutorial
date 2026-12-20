@@ -49,14 +49,57 @@ export type QueryResult = QuerySuccess | WriteSuccess | QueryFailure;
 
 const BLOCKED = /\b(ATTACH|DETACH|PRAGMA|VACUUM|REINDEX|LOAD_EXTENSION|READFILE|WRITEFILE|CREATEINDEX)\b/i;
 
+/**
+ * Split SQL on semicolons that are outside string literals and comments, so
+ * `SELECT ';'` is not mistaken for two statements. The authoritative
+ * multi-statement guard remains better-sqlite3's prepare().
+ */
+function splitStatements(sql: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  let inString = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+  for (let i = 0; i < sql.length; i += 1) {
+    const c = sql[i];
+    const next = sql[i + 1];
+    if (inLineComment) {
+      if (c === '\n') inLineComment = false;
+    } else if (inBlockComment) {
+      if (c === '*' && next === '/') {
+        inBlockComment = false;
+        i += 1;
+      }
+    } else if (inString) {
+      if (c === "'") {
+        if (next === "'") i += 1; // '' escape inside a string literal
+        else inString = false;
+      }
+    } else if (c === "'") {
+      inString = true;
+    } else if (c === '-' && next === '-') {
+      inLineComment = true;
+      i += 1;
+    } else if (c === '/' && next === '*') {
+      inBlockComment = true;
+      i += 1;
+    } else if (c === ';') {
+      parts.push(sql.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(sql.slice(start));
+  return parts;
+}
+
 export function validateSql(sql: unknown): string | null {
   if (typeof sql !== 'string') return 'Query must be a string.';
   const trimmed = sql.trim();
   if (!trimmed) return 'Query is empty.';
   if (trimmed.length > 4000) return 'Query is too long (max 4000 characters).';
-  // Reject multiple statements: a semicolon followed by anything but whitespace/comments.
+  // Reject multiple statements: semicolons outside strings/comments.
   const withoutComments = trimmed.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
-  const parts = withoutComments.split(';').map((p) => p.trim()).filter(Boolean);
+  const parts = splitStatements(trimmed).map((p) => p.trim()).filter(Boolean);
   if (parts.length > 1) return 'Only a single statement per request is allowed.';
   if (BLOCKED.test(withoutComments)) return 'ATTACH / PRAGMA / file-access statements are not allowed.';
   return null;
