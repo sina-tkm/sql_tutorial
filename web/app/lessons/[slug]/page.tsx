@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 import { LessonView } from '@/components/LessonView';
 import { LESSONS, getLesson } from '../../../../server/lessons';
 
@@ -26,6 +25,20 @@ export async function generateMetadata({
       description: lesson.summary,
       url: `/lessons/${lesson.id}`,
       type: 'article',
+      images: [
+        {
+          url: '/og.png',
+          width: 1200,
+          height: 630,
+          alt: 'SQL Visualized',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: lesson.title,
+      description: lesson.summary,
+      images: ['/og.png'],
     },
   };
 }
@@ -35,13 +48,35 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const lesson = getLesson(slug);
   if (!lesson) notFound();
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: lesson.title,
-    description: lesson.summary,
-    mainEntityOfPage: `https://ravinaa.ir/lessons/${lesson.id}`,
-  };
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: lesson.title,
+      description: lesson.summary,
+      url: `https://ravinaa.ir/lessons/${lesson.id}`,
+      inLanguage: 'fa',
+      mainEntityOfPage: `https://ravinaa.ir/lessons/${lesson.id}`,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'درس‌ها',
+          item: 'https://ravinaa.ir/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lesson.title,
+          item: `https://ravinaa.ir/lessons/${lesson.id}`,
+        },
+      ],
+    },
+  ];
 
   return (
     <>
@@ -49,16 +84,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Suspense
-        fallback={
-          <main style={{ padding: 40 }} aria-busy="true">
-            <div className="skeleton-line" style={{ width: 260, height: 30 }} />
-            <div className="skeleton-line" style={{ width: '60%', height: 16, marginTop: 14 }} />
-          </main>
-        }
-      >
-        <LessonView slug={slug} initialLesson={lesson} />
-      </Suspense>
+      <LessonView slug={slug} initialLesson={lesson} />
     </>
   );
 }

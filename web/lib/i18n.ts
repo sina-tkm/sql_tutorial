@@ -100,6 +100,7 @@ const en = {
   'lesson.prevStepAria': 'Previous step',
   'lesson.prevStepTitle': 'Previous step (←)',
   'lesson.nextStepTitle': 'Next step (→)',
+  'lesson.related': 'Related lessons',
 
   // Try-it editor
   'tryit.title': 'Try it yourself',
@@ -212,6 +213,7 @@ const fa: Record<DictKey, string> = {
   'lesson.prevStepAria': 'گام قبلی',
   'lesson.prevStepTitle': 'گام قبلی (←)',
   'lesson.nextStepTitle': 'گام بعدی (→)',
+  'lesson.related': 'درس‌های مرتبط',
 
   // Try-it editor
   'tryit.title': 'خودتان امتحان کنید',

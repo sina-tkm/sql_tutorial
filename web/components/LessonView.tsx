@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   BookOpen,
   ChevronLeft,
@@ -44,7 +44,6 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
   const { catalog } = useCatalog();
   const { locale, t } = useLocale();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const [lesson, setLesson] = useState<Lesson | null>(initialLesson ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +83,11 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
   // ---- initial step: ?step= wins, otherwise resume last position --------
   useEffect(() => {
     if (!lesson || initialized.current) return;
-    const param = Number(searchParams.get('step') ?? '');
+    // Read ?step= from the URL on mount only (not useSearchParams, which
+    // forces a client-side bailout and leaves crawlers with a skeleton).
+    const param = Number(
+      new URLSearchParams(window.location.search).get('step') ?? '',
+    );
     const last = getProgress().last;
     let initial = 0;
     if (Number.isInteger(param) && param >= 1 && param <= lesson.steps.length) {
@@ -95,7 +98,7 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
     setStepIndex(initial);
     setVisited(new Set([initial]));
     initialized.current = true;
-  }, [lesson, slug, searchParams]);
+  }, [lesson, slug]);
 
   // ---- step navigation ---------------------------------------------------
   const gotoStep = useCallback(
@@ -174,6 +177,8 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
   const prevLesson = lessonIdx > 0 ? flatLessons[lessonIdx - 1] : null;
   const nextLesson = lessonIdx >= 0 && lessonIdx < flatLessons.length - 1 ? flatLessons[lessonIdx + 1] : null;
   const category = catalog?.categories.find((c) => c.id === lesson?.categoryId);
+  const relatedLessons =
+    category?.lessons.filter((l) => l.id !== slug) ?? [];
 
   // ---- render ---------------------------------------------------------------
   const shell = (content: React.ReactNode) => (
@@ -244,6 +249,19 @@ export function LessonView({ slug, initialLesson }: { slug: string; initialLesso
         {step.stage && <Stage stage={step.stage} replayNonce={replayNonce} />}
 
         <SqlEditor initialQuery={lesson.query} tables={lesson.tables} />
+
+        {relatedLessons.length > 0 && (
+          <section aria-labelledby="related-lessons-heading">
+            <h2 id="related-lessons-heading">{t('lesson.related')}</h2>
+            <ul>
+              {relatedLessons.map((related) => (
+                <li key={related.id}>
+                  <Link href={`/lessons/${related.id}`}>{related.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
 
       <aside className="rail">

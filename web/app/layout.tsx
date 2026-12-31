@@ -22,12 +22,12 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://ravinaa.ir'),
 
   title: {
-    default: 'SQL Visualized — Learn SQL with Animated Lessons',
+    default: 'SQL Visualized — آموزش تصویری SQL',
     template: '%s — SQL Visualized',
   },
 
   description:
-      'Learn how SQL works through animated lessons.',
+      'SQL را با دیدن رخ‌دادن آن بیاموزید: درس‌های انیمیشنی گام‌به‌گام که ردیف‌ها را فیلتر، جین و گروه‌بندی می‌کنند — و هر کوئری را در پلی‌گراوند زنده امتحان کنید.',
 
   robots: {
     index: true,
@@ -47,9 +47,9 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'SQL Visualized',
     url: 'https://ravinaa.ir',
-    title: 'SQL Visualized — Learn SQL with Animated Lessons',
+    title: 'SQL Visualized — آموزش تصویری SQL',
     description:
-        'Learn how SQL works through animated SQL lessons.',
+        'درس‌های انیمیشنی گام‌به‌گام SQL؛ ردیف‌ها را فیلتر، جین و گروه‌بندی کنید و هر کوئری را در پلی‌گراوند زنده امتحان کنید.',
 
     images: [
       {
@@ -63,6 +63,9 @@ export const metadata: Metadata = {
 
   twitter: {
     card: 'summary_large_image',
+    title: 'SQL Visualized — آموزش تصویری SQL',
+    description:
+        'درس‌های انیمیشنی گام‌به‌گام SQL؛ ردیف‌ها را فیلتر، جین و گروه‌بندی کنید و هر کوئری را در پلی‌گراوند زنده امتحان کنید.',
     images: ['/og.png'],
   },
 };

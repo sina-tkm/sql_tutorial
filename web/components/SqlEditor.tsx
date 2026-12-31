@@ -41,11 +41,11 @@ export function SqlEditor({ initialQuery, tables }: SqlEditorProps) {
 
   return (
     <div className="card tryit" id="try-it">
-      <div className="tryit__head">
+      <h2 className="tryit__head">
         <Terminal size={15} aria-hidden style={{ color: 'var(--accent-icon)' }} />
         {t('tryit.title')}
         <span className="hint">{t('tryit.hint')}</span>
-      </div>
+      </h2>
       <div className="tryit__body">
         <textarea
           value={sql}

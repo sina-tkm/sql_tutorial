@@ -10,13 +10,13 @@ export function GoalsCard({ goals, currentStep }: { goals: Goal[]; currentStep: 
   const done = goals.filter((g) => g.step <= currentStep + 1).length;
   return (
     <div className="card goals-card">
-      <div className="goals-card__head">
+      <h2 className="goals-card__head">
         <Target size={15} aria-hidden style={{ color: 'var(--accent-icon)' }} />
         {t('goals.title')}
         <span className="count">
           {done}/{goals.length}
         </span>
-      </div>
+      </h2>
       <ul className="goals">
         {goals.map((g, i) => {
           const isDone = g.step <= currentStep + 1;
